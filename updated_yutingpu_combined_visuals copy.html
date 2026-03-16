@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <style>
+    .vega-embed { width: 100%; }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/vega@5"></script>
+  <script src="https://cdn.jsdelivr.net/npm/vega-lite@5.20.1"></script>
+  <script src="https://cdn.jsdelivr.net/npm/vega-embed@6"></script>
+</head>
+
+<body>
+  <h1>Part 1: Checkpoint 1</h1>
+  <div id="checkpoint1"></div>
+
+  <br/><br/>
+
+  <h1>Part 1: Checkpoint 2</h1>
+  <div id="checkpoint2"></div>
+
+  <br/><br/>
+
+  <h1>Part 2</h1>
+  <div id="part2"></div>
+
+<h2>Summary</h2>
+<p>
+  This visualization examines how GDP per capita relates to human development (HDI) across countries and how that relationship shifts from 1998–2018. With the year slider, I found that higher GDP generally corresponds to higher HDI, but countries with similar GDP can still have noticeably different development outcomes. The continent highlight and mean-HDI bars make it easier to compare regional differences in development at the same point in time.
+</p>
+
+  <script>
+    function showError(el, error) {
+      el.innerHTML =
+        '<div style="color:red;">' +
+        '<p>JavaScript Error: ' + error.message + '</p>' +
+        "<p>Open DevTools → Console for details.</p>" +
+        '</div>';
+      throw error;
+    }
+
+    // ----------------------------
+    // Checkpoint 1
+    // ----------------------------
+    var spec1 = {
+      "config": {"view": {"continuousWidth": 300, "continuousHeight": 300}},
+      "data": {"url": "https://raw.githubusercontent.com/yellstales/si649public/refs/heads/main/altair03assignment/gapminder.csv"},
+      "mark": {"type": "circle"},
+      "encoding": {
+        "color": {"field": "continent", "type": "nominal"},
+        "opacity": {"condition": [{"param": "param_30", "value": 1.0}], "value": 0.2},
+        "tooltip": [
+          {"field": "country", "title": "Country", "type": "nominal"},
+          {"field": "continent", "title": "Continent", "type": "nominal"},
+          {"field": "gdp", "title": "GDP per Capita", "type": "quantitative"},
+          {"field": "life_exp", "title": "Life Expectancy (years)", "type": "quantitative"},
+          {"field": "hdi", "title": "HDI", "type": "quantitative"}
+        ],
+        "x": {"field": "gdp", "scale": {"exponent": 0.5, "type": "pow"}, "title": "GDP per Capita (log scale)", "type": "quantitative"},
+        "y": {"field": "life_exp", "scale": {"domain": [45, 90]}, "title": "Life Expectancy", "type": "quantitative"}
+      },
+      "height": 400,
+      "params": [
+        {
+          "name": "param_30",
+          "select": {"type": "point", "fields": ["continent"]},
+          "bind": {"input": "select", "options": ["Africa", "Asia", "Europe", "North America", "Oceania", "South America"], "name": "Continent:"}
+        },
+        {"name": "param_31", "select": {"type": "interval", "encodings": ["x", "y"]}, "bind": "scales"}
+      ],
+      "title": "Life Expectancy vs GDP (2015)",
+      "width": 600,
+      "$schema": "https://vega.github.io/schema/vega-lite/v5.20.1.json"
+    };
+
+    vegaEmbed("#checkpoint1", spec1, {mode: "vega-lite"})
+      .catch(error => showError(document.getElementById("checkpoint1"), error));
+
+    // ----------------------------
+    // Checkpoint 2
+    // ----------------------------
+    var spec2 = {
+      "config": {"view": {"continuousWidth": 300, "continuousHeight": 300}},
+      "layer": [
+        {
+          "mark": {"type": "text", "opacity": 0.2, "size": 200},
+          "encoding": {"text": {"field": "year", "type": "ordinal"}},
+          "name": "view_30",
+          "transform": [{"filter": "datum.year == cutoff"}, {"aggregate": [], "groupby": ["year"]}]
+        },
+        {
+          "mark": {"type": "circle"},
+          "encoding": {
+            "color": {"field": "continent", "type": "nominal"},
+            "opacity": {"condition": [{"param": "param_44", "value": 1.0}], "value": 0.2},
+            "tooltip": [
+              {"field": "country", "type": "nominal"},
+              {"field": "continent", "type": "nominal"},
+              {"field": "gdp", "type": "quantitative"},
+              {"field": "life_exp", "type": "quantitative"},
+              {"field": "hdi", "type": "quantitative"}
+            ],
+            "x": {"field": "gdp", "scale": {"exponent": 0.5, "type": "pow"}, "title": "GDP per Capita (log scale)", "type": "quantitative"},
+            "y": {"field": "life_exp", "title": "Life Expectancy", "type": "quantitative"}
+          },
+          "name": "view_29",
+          "title": "Life Expectancy vs GDP (2015)",
+          "transform": [{"filter": "datum.year == cutoff"}]
+        }
+      ],
+      "data": {"url": "https://raw.githubusercontent.com/yellstales/si649public/refs/heads/main/altair03assignment/gapminder.csv"},
+      "height": 400,
+      "params": [
+        {"name": "cutoff", "bind": {"input": "range", "max": 2018, "min": 1998, "name": "Year:", "step": 1}, "value": 2015},
+        {"name": "param_45", "select": {"type": "interval", "encodings": ["x", "y"]}, "bind": "scales", "views": ["view_29"]},
+        {
+          "name": "param_44",
+          "select": {"type": "point", "fields": ["continent"]},
+          "bind": {"input": "select", "options": ["Africa", "Asia", "Europe", "North America", "Oceania", "South America"], "name": "Continent:"},
+          "views": ["view_30"]
+        }
+      ],
+      "title": "Gapminder Over Time",
+      "width": 600,
+      "$schema": "https://vega.github.io/schema/vega-lite/v5.20.1.json"
+    };
+
+    vegaEmbed("#checkpoint2", spec2, {mode: "vega-lite"})
+      .catch(error => showError(document.getElementById("checkpoint2"), error));
+
+    // ----------------------------
+    // Part 2
+    // ----------------------------
+    var spec3 = {
+      "config": {"view": {"continuousWidth": 300, "continuousHeight": 300}},
+      "hconcat": [
+        {
+          "mark": {"type": "circle", "size": 85},
+          "encoding": {
+            "color": {"condition": {"param": "param_58", "field": "continent", "type": "nominal"}, "value": "lightgray"},
+            "opacity": {"condition": [{"param": "param_58", "value": 1.0}], "value": 0.25},
+            "tooltip": [
+              {"field": "country", "title": "Country", "type": "nominal"},
+              {"field": "continent", "title": "Continent", "type": "nominal"},
+              {"field": "year", "title": "Year", "type": "quantitative"},
+              {"field": "gdp", "format": ",.0f", "title": "GDP per Capita (USD)", "type": "quantitative"},
+              {"field": "hdi_index", "format": ".3f", "title": "HDI", "type": "quantitative"}
+            ],
+            "x": {"field": "gdp", "scale": {"domain": [100, 100000], "exponent": 0.5, "type": "pow"}, "title": "GDP per Capita (log scale)", "type": "quantitative"},
+            "y": {"field": "hdi_index", "scale": {"domain": [0, 1]}, "title": "Human Development Index (0–1)", "type": "quantitative"}
+          },
+          "height": 380,
+          "name": "view_39",
+          "title": "GDP vs HDI (selected year)",
+          "transform": [{"filter": "datum.year == cutoff"}],
+          "width": 520
+        },
+        {
+          "mark": {"type": "bar"},
+          "encoding": {
+            "color": {"condition": {"param": "param_58", "field": "continent", "type": "nominal"}, "value": "lightgray"},
+            "opacity": {"condition": [{"param": "param_58", "value": 1.0}], "value": 0.25},
+            "tooltip": [
+              {"field": "continent", "title": "Continent", "type": "nominal"},
+              {"aggregate": "mean", "field": "hdi_index", "format": ".3f", "title": "Mean HDI", "type": "quantitative"}
+            ],
+            "x": {"field": "continent", "title": null, "type": "nominal"},
+            "y": {"aggregate": "mean", "field": "hdi_index", "title": "Mean HDI", "type": "quantitative"}
+          },
+          "height": 380,
+          "name": "view_40",
+          "title": "Average HDI by continent",
+          "transform": [{"filter": "datum.year == cutoff"}],
+          "width": 360
+        }
+      ],
+      "data": {"url": "https://raw.githubusercontent.com/yellstales/si649public/refs/heads/main/altair03assignment/gapminder.csv"},
+      "params": [
+        {"name": "param_59", "select": {"type": "interval", "encodings": ["x", "y"]}, "bind": "scales", "views": ["view_39"]},
+        {
+          "name": "param_58",
+          "select": {"type": "point", "fields": ["continent"]},
+          "bind": {"input": "select", "options": ["Africa", "Asia", "Europe", "North America", "Oceania", "South America"], "name": "Continent:"},
+          "views": ["view_39", "view_40"]
+        },
+        {"name": "cutoff", "bind": {"input": "range", "max": 2018, "min": 1998, "name": "Year:", "step": 1}, "value": 2015}
+      ],
+      "title": "Gapminder: How economic wealth relates to human development (1998–2018)",
+      "$schema": "https://vega.github.io/schema/vega-lite/v5.20.1.json"
+    };
+
+    vegaEmbed("#part2", spec3, {mode: "vega-lite"})
+      .catch(error => showError(document.getElementById("part2"), error));
+  </script>
+</body>
+</html>
